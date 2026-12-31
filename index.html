@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./golf-icon-192.png">
   <link rel="apple-touch-icon" href="./golf-icon-192.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
 
@@ -146,13 +146,13 @@
     </div>
 
     <div class="option-block">
-      <div class="field-grid">
+      <div class="field-grid time-group">
         <div class="field">
           <label for="startTime">출발시간</label>
           <input type="time" id="startTime" value="07:30">
         </div>
         <div class="field">
-          <label for="groupName">그룹·조 이름 (시트 이름)</label>
+          <label for="groupName">그룹·조 이름 <span class="label-sub">(시트 이름)</span></label>
           <input type="text" id="groupName" value="3그룹_남" maxlength="20" placeholder="예: 3그룹_남" autocomplete="off">
         </div>
       </div>

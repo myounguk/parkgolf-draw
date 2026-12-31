@@ -1,9 +1,9 @@
 // sw.js - Service Worker for PWA (parkgolf-draw)
-const CACHE_NAME = 'parkgolf-draw-v1';
+const CACHE_NAME = 'parkgolf-draw-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './style.css',
+  './style.css?v=2',
   './app.js',
   './manifest.json',
   './golf-icon-192.png',
