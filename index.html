@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6b3a">
+  <meta name="description" content="학교·단체전 파크골프 자동 조편성기 — 같은 지역·같은 학반이 한 조에 겹치지 않게 자동으로 나누고, 샷건 출발홀과 함께 파크골프 스코어카드 호환 엑셀(.xlsx) 파일로 저장합니다. 100% 무료.">
+  <title>파크골프 자동 조편성기</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./golf-icon-192.png">
+  <link rel="apple-touch-icon" href="./golf-icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon"><img src="./golf-icon-192.png" alt="파크골프 조편성 아이콘"></span>
+      <div>
+        <h1>파크골프 자동 조편성</h1>
+        <p class="brand-sub">학교·단체전 대진표를 휴대폰에서 3초 만에</p>
+      </div>
+    </div>
+    <a class="scorecard-link" href="https://myounguk.github.io/parkgolf/" target="_blank" rel="noopener">⛳ 스코어카드 열기</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ① 명단 입력 -->
+  <section class="card" id="cardRoster">
+    <h2><span class="step">1</span> 명단 입력</h2>
+    <p class="hint">
+      카톡·메모장 명단을 한 줄에 한 명씩 그대로 붙여넣으세요. 엑셀·CSV 파일도 불러올 수 있어요.<br>
+      예: <code>26 군위 김가온</code> · <code>25-C, 박지안</code> · <code>(1-고령) 윤하준</code> · <code>26-A	최도윤</code>
+    </p>
+    <textarea id="rosterInput" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"
+      placeholder="26 군위 김가온&#10;25-C, 박지안&#10;(1-고령) 윤하준&#10;26-A	최도윤&#10;26 상주 문채원"
+      aria-label="명단 입력"></textarea>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="btnRosterFile">📂 엑셀·CSV 명단 불러오기</button>
+      <input type="file" id="rosterFileInput" accept=".xlsx,.xls,.csv" hidden>
+      <button type="button" class="btn btn-sub" id="btnSample">🧪 샘플 명단 채우기</button>
+      <button type="button" class="btn btn-ghost" id="btnClearRoster">🧹 지우기</button>
+    </div>
+
+    <div id="parseSummary" class="parse-summary" hidden></div>
+    <div id="skippedNote" class="skipped-note" hidden></div>
+
+    <details id="parsedListWrap" class="parsed-list-wrap" hidden>
+      <summary>👀 인식된 명단 자세히 보기 (지역·학반·학년 확인)</summary>
+      <ul id="parsedList" class="parsed-list"></ul>
+    </details>
+  </section>
+
+  <!-- ② 편성 조건 -->
+  <section class="card" id="cardOptions">
+    <h2><span class="step">2</span> 편성 조건</h2>
+
+    <div class="option-block">
+      <div class="switch-row">
+        <label class="switch-text" for="optNoRegion">
+          <b>🚫 같은 지역 한 조 금지</b>
+          <small>예: 한 조에 ‘군위’가 2명 있으면 안 됨</small>
+        </label>
+        <input type="checkbox" class="switch" id="optNoRegion" role="switch" checked>
+      </div>
+      <div class="switch-row">
+        <label class="switch-text" for="optNoClass">
+          <b>🚫 같은 학반 한 조 금지</b>
+          <small>예: 한 조에 ‘A반’이 2명 있으면 안 됨</small>
+        </label>
+        <input type="checkbox" class="switch" id="optNoClass" role="switch" checked>
+      </div>
+    </div>
+
+    <div class="option-block">
+      <p class="option-title">👥 조당 인원</p>
+      <div class="seg" id="segSizeMode" role="group" aria-label="조당 인원 선택">
+        <button type="button" data-value="4" class="active">4명 우선<small>남는 인원은 3명</small></button>
+        <button type="button" data-value="3">3명 우선<small>가능하면 3명씩</small></button>
+      </div>
+    </div>
+
+    <div class="option-block">
+      <p class="option-title">⛳ 출발 방식</p>
+      <div class="seg" id="segStartMode" role="group" aria-label="출발 방식 선택">
+        <button type="button" data-value="shotgun" class="active">샷건 출발홀 자동 배정<small>조마다 다른 홀에서 동시 출발</small></button>
+        <button type="button" data-value="sequential">순차 출발<small>1번 홀에서 시간차 출발</small></button>
+      </div>
+
+      <div class="sub-options" id="shotgunOpts">
+        <div class="field-grid three">
+          <div class="field">
+            <label for="startCourse">시작 코스</label>
+            <select id="startCourse">
+              <option value="A" selected>A 코스</option>
+              <option value="B">B 코스</option>
+              <option value="C">C 코스</option>
+              <option value="D">D 코스</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="startHole">시작 홀</label>
+            <select id="startHole">
+              <option value="1" selected>1홀</option>
+              <option value="2">2홀</option>
+              <option value="3">3홀</option>
+              <option value="4">4홀</option>
+              <option value="5">5홀</option>
+              <option value="6">6홀</option>
+              <option value="7">7홀</option>
+              <option value="8">8홀</option>
+              <option value="9">9홀</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="perHole">1홀당 조 수</label>
+            <select id="perHole">
+              <option value="1" selected>1조</option>
+              <option value="2">2조</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-options" id="seqOpts" hidden>
+        <div class="field-grid">
+          <div class="field">
+            <label for="seqInterval">조별 출발 간격</label>
+            <select id="seqInterval">
+              <option value="5">5분</option>
+              <option value="7" selected>7분</option>
+              <option value="10">10분</option>
+              <option value="15">15분</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>출발 홀</label>
+            <input type="text" value="A1 (1번 홀)" readonly aria-label="순차 출발 홀">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option-block">
+      <div class="field-grid">
+        <div class="field">
+          <label for="startTime">출발시간</label>
+          <input type="time" id="startTime" value="07:30">
+        </div>
+        <div class="field">
+          <label for="groupName">그룹·조 이름 (시트 이름)</label>
+          <input type="text" id="groupName" value="3그룹_남" maxlength="20" placeholder="예: 3그룹_남" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-big" id="btnDraw" disabled>🎲 조편성 실행</button>
+  </section>
+
+  <!-- ③ 결과 -->
+  <section class="card result-card" id="resultSection" hidden>
+    <h2><span class="step">3</span> 조편성 결과</h2>
+    <div id="resultSummary" class="result-summary"></div>
+    <p id="resultNote" class="result-note" hidden></p>
+
+    <div class="btn-row result-actions">
+      <button type="button" class="btn btn-green" id="btnReshuffle">🔀 다시 섞기</button>
+      <button type="button" class="btn btn-primary" id="btnExcel">📥 엑셀(.xlsx) 저장</button>
+      <button type="button" class="btn btn-outline" id="btnCopyText">📋 카톡용 텍스트 복사</button>
+    </div>
+
+    <div id="groupCards" class="group-cards"></div>
+
+    <div class="goto-scorecard">
+      <p>엑셀 파일을 저장한 뒤 스코어카드 앱에서 <b>📋 엑셀 대진표 불러오기</b>로 열면 조별 출발홀·출발시간·선수 명단이 그대로 들어가요.</p>
+      <a class="btn btn-scorecard" href="https://myounguk.github.io/parkgolf/" target="_blank" rel="noopener">⛳ 스코어카드 열기</a>
+    </div>
+  </section>
+
+  <!-- 사용 안내 -->
+  <section class="card" id="cardGuide">
+    <h2>📖 이렇게 사용하세요</h2>
+    <ol class="guide">
+      <li><span><b>명단 입력</b> — 카톡 명단을 붙여넣거나 엑셀·CSV 명단 파일을 불러옵니다.</span></li>
+      <li><span><b>조건 확인</b> — 같은 지역·같은 학반 금지 스위치, 조당 인원, 출발 방식(샷건/순차), 출발시간을 정합니다.</span></li>
+      <li><span><b>조편성 실행</b> — 자동으로 조를 나누고 출발홀을 배정합니다. 마음에 안 들면 <b>🔀 다시 섞기</b>.</span></li>
+      <li><span><b>엑셀(.xlsx) 저장</b> — 스코어카드 앱과 100% 호환되는 대진표 파일이 저장됩니다.</span></li>
+      <li><span><b>스코어카드에서 열기</b> — <b>⛳ 스코어카드 열기</b> → <b>📋 엑셀 대진표 불러오기</b> → 저장한 파일 선택 → 조를 눌러 경기 시작!</span></li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="app-foot">
+  100% 무료 · 서버 없음 · 입력한 명단은 이 기기 안에서만 처리됩니다.<br>
+  <a href="https://myounguk.github.io/parkgolf/" target="_blank" rel="noopener">⛳ 파크골프 스코어카드</a>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./vendor/xlsx.full.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
