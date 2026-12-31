@@ -585,7 +585,11 @@
   function setSeg(id, value) {
     const wrap = $(id);
     if (!wrap) return;
-    wrap.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.value === String(value)));
+    wrap.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.value === String(value);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   function readConfig() {
@@ -599,7 +603,7 @@
       perHole: Number($('perHole').value) === 2 ? 2 : 1,
       seqInterval: Number($('seqInterval').value) || 7,
       startTime: $('startTime').value || '07:30',
-      groupName: ($('groupName').value || '').trim()
+      groupName: activeSeg('segGroupName') || ($('groupName').value || '').trim()
     };
   }
 
@@ -937,6 +941,13 @@
       const mode = b.dataset.value;
       $('shotgunOpts').hidden = mode !== 'shotgun';
       $('seqOpts').hidden = mode !== 'sequential';
+    });
+    // 그룹·조 이름 8개 버튼(2×4) — 선택값을 숨김 입력에 저장해 시트 이름·파일명·카톡 헤더에 그대로 반영
+    $('segGroupName').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      setSeg('segGroupName', b.dataset.value);
+      $('groupName').value = b.dataset.value;
     });
 
     $('btnDraw').addEventListener('click', () => runDraw(false));

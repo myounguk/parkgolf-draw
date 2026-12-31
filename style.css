@@ -328,6 +328,7 @@ textarea#rosterInput:focus {
   margin: 0 0 8px;
   color: var(--ink);
 }
+.option-title .label-sub { font-weight: 500; font-size: .84rem; color: var(--muted); opacity: .9; }
 
 .switch-row {
   display: flex;
@@ -404,6 +405,32 @@ textarea#rosterInput:focus {
 }
 .seg button small { display: block; font-weight: 500; font-size: .78rem; color: var(--muted); }
 .seg button.active small { color: var(--green-dark); }
+
+/* 그룹·조 이름: 2열 × 4행 큰 탭 버튼 (1그룹_남 ~ 4그룹_여) */
+.seg.seg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.seg.seg-grid button {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 8px 4px;
+  font-size: 1.06rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
+}
+.seg.seg-grid button.active {
+  background: var(--green);
+  border-color: var(--green-dark);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .28);
+}
 
 .field-grid {
   display: grid;
@@ -698,6 +725,10 @@ footer.app-foot a { color: var(--green-dark); font-weight: 700; text-decoration:
 /* 360~400px 폭에서는 3칸 셀렉트의 글자가 잘려 보여서 여백·글자를 살짝 줄인다 */
 @media (max-width: 400px) {
   .field-grid.three select { padding: 6px 0 6px 6px; font-size: 1rem; }
+}
+
+@media (max-width: 360px) {
+  .seg.seg-grid button { font-size: .98rem; padding: 8px 2px; }
 }
 
 /* ---------- 넓은 화면 ---------- */

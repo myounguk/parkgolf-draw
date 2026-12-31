@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./golf-icon-192.png">
   <link rel="apple-touch-icon" href="./golf-icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
 
@@ -146,16 +146,25 @@
     </div>
 
     <div class="option-block">
-      <div class="field-grid time-group">
-        <div class="field">
-          <label for="startTime">출발시간</label>
-          <input type="time" id="startTime" value="07:30">
-        </div>
-        <div class="field">
-          <label for="groupName">그룹·조 이름 <span class="label-sub">(시트 이름)</span></label>
-          <input type="text" id="groupName" value="3그룹_남" maxlength="20" placeholder="예: 3그룹_남" autocomplete="off">
-        </div>
+      <div class="field">
+        <label for="startTime">출발시간</label>
+        <input type="time" id="startTime" value="07:30">
       </div>
+    </div>
+
+    <div class="option-block">
+      <p class="option-title" id="groupNameLabel">그룹·조 이름 <span class="label-sub">(시트 이름)</span></p>
+      <div class="seg seg-grid" id="segGroupName" role="group" aria-labelledby="groupNameLabel">
+        <button type="button" data-value="1그룹_남" aria-pressed="false">1그룹_남</button>
+        <button type="button" data-value="1그룹_여" aria-pressed="false">1그룹_여</button>
+        <button type="button" data-value="2그룹_남" aria-pressed="false">2그룹_남</button>
+        <button type="button" data-value="2그룹_여" aria-pressed="false">2그룹_여</button>
+        <button type="button" data-value="3그룹_남" class="active" aria-pressed="true">3그룹_남</button>
+        <button type="button" data-value="3그룹_여" aria-pressed="false">3그룹_여</button>
+        <button type="button" data-value="4그룹_남" aria-pressed="false">4그룹_남</button>
+        <button type="button" data-value="4그룹_여" aria-pressed="false">4그룹_여</button>
+      </div>
+      <input type="hidden" id="groupName" value="3그룹_남">
     </div>
 
     <button type="button" class="btn btn-primary btn-big" id="btnDraw" disabled>🎲 조편성 실행</button>
@@ -203,6 +212,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="./vendor/xlsx.full.min.js"></script>
-<script src="./app.js"></script>
+<script src="./app.js?v=3"></script>
 </body>
 </html>
