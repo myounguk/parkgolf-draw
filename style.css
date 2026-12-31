@@ -695,6 +695,11 @@ footer.app-foot a { color: var(--green-dark); font-weight: 700; text-decoration:
   .field-grid.time-group .field input[type="time"] { font-size: 1.12rem; }
 }
 
+/* 360~400px 폭에서는 3칸 셀렉트의 글자가 잘려 보여서 여백·글자를 살짝 줄인다 */
+@media (max-width: 400px) {
+  .field-grid.three select { padding: 6px 0 6px 6px; font-size: 1rem; }
+}
+
 /* ---------- 넓은 화면 ---------- */
 @media (min-width: 640px) {
   .group-cards { grid-template-columns: 1fr 1fr; }
